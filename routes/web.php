@@ -14,6 +14,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnlookupExamineeController;
 use App\Http\Controllers\EnlookupScheduleController;
 use App\Http\Controllers\GreenCardController;
+use App\Http\Controllers\FeatureSettingController;
 use App\Http\Controllers\HgeActivityController;
 use App\Http\Controllers\HgeDashboardController;
 use App\Http\Controllers\HgeDuplicatesController;
@@ -208,6 +209,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/spels-database/backup/{name}', [SpelsBackupController::class, 'destroy'])->middleware('module:spels.backup')->name('spels.backup.destroy');
     Route::get('/greencard', [GreenCardController::class, 'index'])->middleware('module:greencard')->name('greencard.index');
     Route::get('/greencard/file', [GreenCardController::class, 'show'])->middleware('module:greencard')->name('greencard.file');
+
+    Route::prefix('settings/features')->name('settings.features.')->middleware('module:settings.features')->group(function () {
+        Route::get('/', [FeatureSettingController::class, 'index'])->name('index');
+        Route::patch('/{feature}', [FeatureSettingController::class, 'update'])->name('update');
+    });
 
     Route::prefix('hge')->name('hge.')->group(function () {
         Route::get('/dashboard', [HgeDashboardController::class, 'index'])->middleware('module:hge.dashboard')->name('dashboard');

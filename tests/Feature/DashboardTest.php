@@ -97,8 +97,10 @@ class DashboardTest extends TestCase
     {
         $this->actingAs(User::factory()->admin()->create())->get('/dashboard')
             ->assertInertia(fn ($page) => $page
-                ->where('sections.0.heading', 'Special Eligibility Management')
-                ->where('sections.1.heading', 'Services Management')
+                ->where('sections.0.heading', 'Administration')
+                ->where('sections.0.cards.0.title', 'Feature Settings')
+                ->where('sections.1.heading', 'Special Eligibility Management')
+                ->where('sections.2.heading', 'Services Management')
                 ->where('backupHref', '/spels-database/backup'));
     }
 }

@@ -3,12 +3,14 @@
 namespace App\Support;
 
 use App\Enums\UserRole;
+use App\Support\Features;
 
 /**
  * The ERIS modules, as the legacy sidebar (`../eris/eris/esd/inc/sidebar.php`)
  * laid them out for its Admin and User roles. One registry feeds the sidebar,
  * the dashboard cards and the route guards, so a module a role cannot see is
- * also one it cannot open. Every page is a placeholder until it is ported.
+ * also one it cannot open. A feature an administrator switched off
+ * (App\Support\Features) is left out of every layout, so it is hidden and closed. Every page is a placeholder until it is ported.
  */
 class Modules
 {
@@ -17,7 +19,7 @@ class Modules
      *
      * @var list<string>
      */
-    public const PORTED = ['enlookup', 'onsa.list', 'onsa.import', 'copi', 'comex.schedules', 'spels.list', 'spels.import', 'spels.backup', 'greencard', 'osus', 'osus.duplicate_checker', 'osus.excel_merger', 'osus.data_editor', 'osus.mi_checker', 'osus.address_lookup', 'osus.answer_sheet_validator', 'aton.home', 'aton.files', 'aton.activity', 'hge.lookup', 'hge.schools', 'hge.keywords', 'hge.upload', 'hge.records', 'hge.duplicates', 'hge.recycle', 'hge.activity', 'hge.tools', 'hge.dashboard', 'hge.help'];
+    public const PORTED = ['enlookup', 'onsa.list', 'onsa.import', 'copi', 'comex.schedules', 'spels.list', 'spels.import', 'spels.backup', 'greencard', 'osus', 'osus.duplicate_checker', 'osus.excel_merger', 'osus.data_editor', 'osus.mi_checker', 'osus.address_lookup', 'osus.answer_sheet_validator', 'aton.home', 'aton.files', 'aton.activity', 'hge.lookup', 'hge.schools', 'hge.keywords', 'hge.upload', 'hge.records', 'hge.duplicates', 'hge.recycle', 'hge.activity', 'hge.tools', 'hge.dashboard', 'hge.help', 'settings.features'];
 
     /**
      * Every page: path (or `external` config key), label, icon, what it was
@@ -59,6 +61,8 @@ class Modules
             'aton.home' => ['path' => '/aton', 'label' => 'Certificates', 'icon' => 'search', 'description' => 'Search the certificates split so far, sign, rename and print them.', 'legacy' => ['esd/aton/index.php', 'esd/aton/api/search.php']],
             'aton.files' => ['path' => '/aton/files', 'label' => 'File Management', 'icon' => 'upload', 'description' => 'Upload certificate PDFs to split, follow the progress and split again.', 'legacy' => ['esd/aton/profile.php', 'esd/aton/api/upload_worker.php']],
             'aton.activity' => ['path' => '/aton/activity', 'label' => 'Activity Logs', 'icon' => 'activity', 'description' => 'What staff did to the certificates.', 'legacy' => ['esd/aton/activity_logs.php']],
+            'settings.features' => ['path' => '/settings/features', 'label' => 'Feature Settings', 'icon' => 'cog', 'description' => 'Switch features such as HGE on or off.', 'legacy' => []],
+            'hge.system' => ['external' => 'eris.hge_url', 'label' => 'Open HGE System', 'icon' => 'externalLink', 'description' => 'HGE Latin Honor is its own system under IMIS; ERIS only links to it.', 'legacy' => []],
             'proctad' => ['external' => 'eris.proctad_url', 'label' => 'Open PROCTAD System', 'icon' => 'externalLink', 'description' => 'PROCTAD is its own app; ERIS only links to it.', 'legacy' => []],
             'etts' => ['external' => 'eris.etts_url', 'label' => 'ETTS Dashboard', 'icon' => 'externalLink', 'description' => 'The ESD transaction tracking system, a separate app.', 'legacy' => []],
         ];
@@ -75,14 +79,17 @@ class Modules
         $spelsDatabase = ['group' => 'SPELS Central Database', 'icon' => 'database', 'description' => 'List of eligibles, imports and backups.', 'items' => ['spels.list', 'spels.import', 'spels.backup']];
         $onsa = ['group' => 'ONSA Management', 'icon' => 'users', 'description' => 'Online Notice of School Assignment examinees.', 'items' => ['onsa.list', 'onsa.import']];
         $comex = ['group' => 'COMEX Management', 'icon' => 'calendar', 'description' => 'Computerized examination schedules and examinees.', 'items' => ['comex.schedules']];
-        $hgeUser = ['group' => 'HGE Latin Honor', 'icon' => 'shield', 'description' => 'Verify Latin Honor graduates and see the school records.', 'items' => ['hge.lookup', 'hge.records', 'hge.help']];
-        $hgeAdmin = ['group' => 'HGE Latin Honor', 'icon' => 'shield', 'description' => 'Latin Honor graduate database: look-up, uploads, schools, duplicates and filing.', 'items' => ['hge.dashboard', 'hge.lookup', 'hge.upload', 'hge.records', 'hge.schools', 'hge.keywords', 'hge.duplicates', 'hge.recycle', 'hge.activity', 'hge.tools', 'hge.help']];
+        $hgeEnabled = app(Features::class)->enabled('hge');
+        $hgeLink = $hgeEnabled ? null : ['group' => 'HGE Latin Honor', 'icon' => 'shield', 'description' => 'Latin Honor graduate verification, in its own system.', 'items' => ['hge.system']];
+        $hgeUser = ! $hgeEnabled ? null : ['group' => 'HGE Latin Honor', 'icon' => 'shield', 'description' => 'Verify Latin Honor graduates and see the school records.', 'items' => ['hge.lookup', 'hge.records', 'hge.help']];
+        $hgeAdmin = ! $hgeEnabled ? null : ['group' => 'HGE Latin Honor', 'icon' => 'shield', 'description' => 'Latin Honor graduate database: look-up, uploads, schools, duplicates and filing.', 'items' => ['hge.dashboard', 'hge.lookup', 'hge.upload', 'hge.records', 'hge.schools', 'hge.keywords', 'hge.duplicates', 'hge.recycle', 'hge.activity', 'hge.tools', 'hge.help']];
         $proctad = ['group' => 'PROCTAD Management', 'icon' => 'shield', 'description' => 'Professionalized Corps of Test Administrators.', 'items' => ['proctad']];
 
         if ($role === UserRole::Admin) {
-            return [
+            return array_values(array_filter([
                 ['heading' => 'Administration'],
                 ['page' => 'dashboard', 'label' => 'Admin Dashboard'],
+                ['page' => 'settings.features'],
                 ['heading' => 'Special Eligibility Management'],
                 ['group' => 'Transaction Tracking System', 'icon' => 'activity', 'description' => 'ESD transaction tracking.', 'items' => ['etts']],
                 $spelsDatabase,
@@ -93,13 +100,14 @@ class Modules
                 $onsa,
                 $comex,
                 $hgeAdmin,
+                $hgeLink,
                 ['group' => 'ATON', 'icon' => 'documentText', 'description' => 'Split certificate PDFs into one file per examinee, sign and print them.', 'items' => ['aton.home', 'aton.files', 'aton.activity']],
                 ['group' => 'OSUS', 'icon' => 'clipboard', 'description' => 'Data tools and the tasks they work on.', 'items' => ['osus', 'osus.duplicate_checker', 'osus.excel_merger', 'osus.data_editor', 'osus.mi_checker', 'osus.address_lookup', 'osus.answer_sheet_validator']],
                 $proctad,
-            ];
+            ]));
         }
 
-        return [
+        return array_values(array_filter([
             ['heading' => 'Main Dashboard'],
             ['page' => 'dashboard'],
             ['heading' => 'SPELS Management'],
@@ -109,8 +117,9 @@ class Modules
             $onsa,
             $comex,
             $hgeUser,
+            $hgeLink,
             $proctad,
-        ];
+        ]));
     }
 
     /**
