@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
 /**
  * Someone registered for a COMEX date. Paid once `or_no` is set.
  */
-#[Fillable(['schedule_id', 'name', 'date_birth', 'email', 'mobile_no', 'agency', 'remarks', 'or_no', 'or_date', 'action_officer'])]
+#[Fillable(['schedule_id', 'name', 'date_birth', 'email', 'mobile_no', 'agency', 'remarks', 'or_no', 'or_date', 'action_officer', 'file_path'])]
 class ComexExaminee extends Model
 {
     /** @use HasFactory<ComexExamineeFactory> */

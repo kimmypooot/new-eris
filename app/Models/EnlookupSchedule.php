@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * An examination whose examinee list ENLOOKUP serves.
  */
-#[Fillable(['exam_title', 'exam_date', 'status', 'created_by'])]
+#[Fillable(['legacy_id', 'exam_title', 'exam_date', 'status', 'created_by'])]
 class EnlookupSchedule extends Model
 {
     /** @use HasFactory<EnlookupScheduleFactory> */

@@ -8,5 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * A record of one examinee CSV imported into a schedule.
  */
-#[Fillable(['schedule_id', 'original_filename', 'total_rows', 'imported_rows', 'skipped_rows', 'imported_by'])]
+#[Fillable(['legacy_id', 'schedule_id', 'original_filename', 'total_rows', 'imported_rows', 'skipped_rows', 'imported_by'])]
 class EnlookupImportLog extends Model {}
